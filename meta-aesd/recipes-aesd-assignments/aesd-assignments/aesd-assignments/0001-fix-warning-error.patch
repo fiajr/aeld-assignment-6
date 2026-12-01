@@ -1,0 +1,65 @@
+From c3f74d65bb2018c14034328c9dc3c9e0a2914df7 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Fl=C3=A1vio=20Ipiranga?= <flavio.junior@eldorado.org.br>
+Date: Tue, 1 Dec 2026 17:07:28 -0300
+Subject: [PATCH] fix warning error
+
+Upstream-Status: Inappropriate [assignment-specific fix]
+
+---
+ server/aesdsocket.c | 38 +++++++++++++++++++++-----------------
+ 1 file changed, 21 insertions(+), 17 deletions(-)
+
+diff --git a/server/aesdsocket.c b/server/aesdsocket.c
+index 6ef6ab5..837c2ea 100644
+--- a/server/aesdsocket.c
++++ b/server/aesdsocket.c
+@@ -113,28 +113,32 @@ int main(int argc, char *argv[])
+ 
+      /* Child continues */
+      if (setsid() < 0)
+-{
++     {
+          perror("setsid");
+          return -1;
+      }
+ 
+-  int fd = open("/dev/null", O_RDWR);
+-  
+-  if (fd == -1)
+-  {
+-      return -1;
+-  }
+-  
+-  dup2(fd, STDIN_FILENO);
+-  dup2(fd, STDOUT_FILENO);
+-  dup2(fd, STDERR_FILENO);
+-  
+-  if (fd > STDERR_FILENO)
+-  {
+-      close(fd);
+-  }
++   int fd = open("/dev/null", O_RDWR);
++   
++   if (fd == -1)
++   {
++       return -1;
++   }
++   
++   dup2(fd, STDIN_FILENO);
++   dup2(fd, STDOUT_FILENO);
++   dup2(fd, STDERR_FILENO);
++   
++   if (fd > STDERR_FILENO)
++   {
++       close(fd);
++   }
++
++   if (chdir("/") != 0) {
++       syslog(LOG_ERR, "Failed to change working directory");
++       exit(EXIT_FAILURE);
++   }
+ 
+-     chdir("/");
+   }
+ 
+   socklen_t addrlen = sizeof(tcp_client_addr);
